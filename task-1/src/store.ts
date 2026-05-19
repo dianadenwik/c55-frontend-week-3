@@ -1,7 +1,9 @@
+import { Task } from './types.js';
+
 export class TaskStore {
   STORAGE_KEY = "todo-tasks";
 
-  load() {
+  load(): Task[] {
     try {
       const raw = localStorage.getItem(this.STORAGE_KEY);
       if (!raw) return [];
@@ -11,7 +13,7 @@ export class TaskStore {
     }
   }
 
-  save(tasks) {
+  save(tasks: Task[]): void {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(tasks));
   }
 }

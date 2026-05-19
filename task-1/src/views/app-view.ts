@@ -1,7 +1,11 @@
 import { TaskListView } from "./task-list-view.js";
+import { Task, TaskHandlers, FilterStatus } from "../types.js";
 
 export class AppView {
-  constructor(root, handlers) {
+  filterBar: HTMLDivElement;
+  taskListView: TaskListView;
+
+  constructor(root: HTMLElement, handlers: TaskHandlers) {
     root.innerHTML = String.raw`
       <h1>To-Do List</h1>
       <form class="todo-form">
@@ -17,12 +21,11 @@ export class AppView {
       <ul class="task-list"></ul>
     `;
 
-    const form = root.querySelector(".todo-form");
-    const titleInput = root.querySelector("#title-input");
-    const descInput = root.querySelector("#desc-input");
-    const taskListEl = root.querySelector(".task-list");
-    this.filterBar = root.querySelector(".filter-bar");
-
+    const form = root.querySelector<HTMLFormElement>(".todo-form")!;
+    const titleInput = root.querySelector<HTMLInputElement>("#title-input")!;
+    const descInput = root.querySelector<HTMLInputElement>("#desc-input")!;
+    const taskListEl = root.querySelector<HTMLUListElement>(".task-list")!;
+    this.filterBar = root.querySelector<HTMLDivElement>(".filter-bar")!;
     this.taskListView = new TaskListView(taskListEl, handlers);
 
     form.addEventListener("submit", (e) => {
@@ -33,20 +36,20 @@ export class AppView {
       form.reset();
     });
 
-    for (const btn of root.querySelectorAll(".filter-bar button")) {
+    for (const btn of root.querySelectorAll<HTMLButtonElement>(".filter-bar button")) {
       btn.addEventListener("click", () => {
-        handlers.onFilter(btn.dataset.filter);
+        handlers.onFilter(btn.dataset.filter as FilterStatus);
       });
     }
   }
 
-  render(tasks, activeFilter) {
+  render(tasks: Task[], activeFilter: FilterStatus): void {
     this.taskListView.render(tasks);
     this.updateFilterButtons(activeFilter);
   }
 
-  updateFilterButtons(activeFilter) {
-    const buttons = this.filterBar.querySelectorAll("[data-filter]");
+  updateFilterButtons(activeFilter: FilterStatus): void {
+    const buttons = this.filterBar.querySelectorAll<HTMLButtonElement>("[data-filter]");
     for (const btn of buttons) {
       btn.classList.toggle("active", btn.dataset.filter === activeFilter);
     }

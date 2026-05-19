@@ -1,4 +1,4 @@
-export function escapeHtml(str) {
+export function escapeHtml(str: string): string {
   return str
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

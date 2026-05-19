@@ -1,6 +1,11 @@
 import { escapeHtml } from "./utils.js";
+import { Task, TaskHandlers, FilterStatus } from "../types.js";
 
-export function enterEditMode(li, task, handlers) {
+export function enterEditMode(
+  li: HTMLLIElement,
+  task: Task,
+  handlers: TaskHandlers
+): void {
   li.innerHTML = String.raw`
       <input type="checkbox"${task.completed ? " checked" : ""}>
       <div class="edit-form">
@@ -13,21 +18,22 @@ export function enterEditMode(li, task, handlers) {
       </div>
     `;
 
-  const checkbox = li.querySelector("input[type='checkbox']");
-  const titleInput = li.querySelector(".edit-title");
-  const descInput = li.querySelector(".edit-desc");
+  const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']")!;
+  const titleInput = li.querySelector<HTMLInputElement>(".edit-title")!;
+  const descInput = li.querySelector<HTMLInputElement>(".edit-desc")!;
 
   checkbox.addEventListener("change", () => handlers.onToggle(task.id));
 
-  li.querySelector(".save-btn").addEventListener("click", () => {
+  li.querySelector<HTMLButtonElement>(".save-btn")!.addEventListener("click", () => {
     const newTitle = titleInput.value.trim();
     if (!newTitle) return;
     handlers.onEdit(task.id, newTitle, descInput.value.trim());
   });
 
-  li.querySelector(".cancel-btn").addEventListener("click", () => {
-    const activeFilter =
-      document.querySelector(".filter-bar .active")?.dataset.filter ?? "all";
+  li.querySelector<HTMLButtonElement>(".cancel-btn")!.addEventListener("click", () => {
+    const activeFilter = (
+      document.querySelector(".filter-bar .active")?.dataset.filter ?? "all"
+    ) as FilterStatus;
     handlers.onFilter(activeFilter);
   });
 

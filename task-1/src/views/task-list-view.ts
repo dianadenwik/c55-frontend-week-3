@@ -1,13 +1,17 @@
 import { enterEditMode } from "./task-edit-view.js";
 import { escapeHtml } from "./utils.js";
+import { Task, TaskHandlers } from "../types.js";
 
 export class TaskListView {
-  constructor(root, handlers) {
+  root: HTMLUListElement;
+  handlers: TaskHandlers;
+
+  constructor(root: HTMLUListElement, handlers: TaskHandlers) {
     this.root = root;
     this.handlers = handlers;
   }
 
-  render(tasks) {
+  render(tasks: Task[]): void {
     if (tasks.length === 0) {
       this.root.innerHTML = `<li class="empty-state">No tasks to show.</li>`;
       return;
@@ -31,22 +35,20 @@ export class TaskListView {
       )
       .join("");
 
-    for (const li of this.root.querySelectorAll(".task-item")) {
-      const id = li.dataset.id;
-      const task = tasks.find((t) => t.id === id);
+    for (const li of this.root.querySelectorAll<HTMLLIElement>(".task-item")) {
+      const id = (li as HTMLElement).dataset.id!;
+      const task = tasks.find((t) => t.id === id)!;
 
-      li.querySelector("input[type='checkbox']").addEventListener(
-        "change",
-        () => this.handlers.onToggle(id),
-      );
+      li.querySelector<HTMLInputElement>("input[type='checkbox']")!
+        .addEventListener("change", () => this.handlers.onToggle(id));
 
-      li.querySelector(".edit-btn").addEventListener("click", () => {
-        enterEditMode(li, task, this.handlers);
-      });
+      li.querySelector<HTMLButtonElement>(".edit-btn")!
+        .addEventListener("click", () => {
+          enterEditMode(li, task, this.handlers);
+        });
 
-      li.querySelector(".delete-btn").addEventListener("click", () =>
-        this.handlers.onDelete(id),
-      );
+      li.querySelector<HTMLButtonElement>(".delete-btn")!
+        .addEventListener("click", () => this.handlers.onDelete(id));
     }
   }
 }

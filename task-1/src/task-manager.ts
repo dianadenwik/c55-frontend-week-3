@@ -1,17 +1,21 @@
-export class TaskManager {
-  tasks = [];
+import { Task, FilterStatus } from './types.js';
+import { TaskStore } from './store.js';
 
-  constructor(store) {
+export class TaskManager {
+  tasks: Task[] = [];
+  store: TaskStore;
+
+  constructor(store: TaskStore) {
     this.store = store;
     this.tasks = store.load();
   }
 
-  save() {
+  save(): void {
     this.store.save(this.tasks);
   }
 
-  addTask(title, description) {
-    const newTask = {
+  addTask(title: string, description: string): void {
+    const newTask: Task = {
       id: crypto.randomUUID(),
       title,
       description,
@@ -21,26 +25,26 @@ export class TaskManager {
     this.save();
   }
 
-  deleteTask(id) {
+  deleteTask(id: string): void {
     this.tasks = this.tasks.filter((task) => task.id !== id);
     this.save();
   }
 
-  toggleTask(id) {
+  toggleTask(id: string): void {
     this.tasks = this.tasks.map((task) =>
       task.id === id ? { ...task, completed: !task.completed } : task,
     );
     this.save();
   }
 
-  editTask(id, title, description) {
+  editTask(id: string, title: string, description: string): void {
     this.tasks = this.tasks.map((task) =>
       task.id === id ? { ...task, title, description } : task,
     );
     this.save();
   }
 
-  getFiltered(status) {
+  getFiltered(status: FilterStatus): Task[] {
     switch (status) {
       case "all":
         return this.tasks;
